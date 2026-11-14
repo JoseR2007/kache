@@ -3,8 +3,11 @@ LIB=includes
 
 all: program run clean
 
-program: ./main.c ./$(LIB)/socket_utils.c ./$(LIB)/commands/commans_handler.c ./$(LIB)/data_structs/hash_table.c ./$(LIB)/data_structs/linked_list.
+program: ./main.c ./$(LIB)/socket_utils.c ./$(LIB)/commands/command_handler.c ./$(LIB)/data_structs/hash_table.c ./$(LIB)/data_structs/linked_list.c
 	$(GCC) $^ -o $@
+
+test: ./testing.c ./$(LIB)/socket_utils.c ./$(LIB)/commands/command_handler.c ./$(LIB)/data_structs/hash_table.c ./$(LIB)/data_structs/linked_list.c
+	$(GCC) -g $^ -o program
 
 run: ./program
 	./$^

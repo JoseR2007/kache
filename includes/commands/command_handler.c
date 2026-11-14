@@ -32,7 +32,7 @@ int is_valid_feild(const char *feild)
   general_buffer++;
   int ind = 0;
   char *len_buf = NULL;
-  while (isdigit(general_buffer[ind]))
+  while (isdigit(general_buffer[ind])) // \todo optimizar esta parte con strtol
   {
     len_buf = (char *)realloc(len_buf, (ind + 1) * sizeof(char));
     if (!len_buf)
@@ -81,11 +81,11 @@ int is_valid_req(const char *req) // \todo Correr tests sobre esta funcion
   if (!division_buf)
     return 0;
 
-  if (type == GET_KEY || type == DEL_KEY)
+  if (type == get_type || type == del_type)
   {
     return is_valid_feild(division_buf);
   }
-  else if (type == SAV_KEY || type == SET_KEY)
+  else if (type == sav_type || type == set_type)
   {
     int key_feild = is_valid_feild(division_buf);
     char *sec_division = strstr(normalized, DIVISION_MASK);
@@ -230,7 +230,7 @@ void get_message_status(int status, type_request type, status_req *req)
     return;
   }
 
-  if (type == GET_KEY || type == SET_KEY || type == DEL_KEY)
+  if (type == get_type || type == set_type || type == del_type)
   {
     if (status == -2)
     {

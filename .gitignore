@@ -3,3 +3,6 @@
 
 # generate files
 program
+
+# testing
+testing.c

@@ -38,7 +38,7 @@ hash_table *creat_hash_table(void)
 
   table->capacity = INIT_CAPACITY;
   table->numOfElements = 0;
-  table->arr = (Node *)calloc(table->capacity, sizeof(Node));
+  table->arr = calloc(table->capacity, sizeof(Node));
   table->locks = locks;
   return table;
 }

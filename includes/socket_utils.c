@@ -24,7 +24,7 @@ accepted_client *recive_client(int server_socket_fd)
 {
   struct sockaddr_in address = {0};
   size_t size_address = sizeof address;
-  int client_fd = accept(server_socket_fd, (struct sockaddr *)&address, &size_address);
+  int client_fd = accept(server_socket_fd, (struct sockaddr *)&address, (socklen_t *)&size_address);
 
   accepted_client *result = (accepted_client *)malloc(sizeof(accepted_client));
   if (!result)

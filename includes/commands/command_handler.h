@@ -4,8 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "linked_list.h"
-#include "hash_table.h"
+#include <ctype.h>
+#include "../data_structs/linked_list.h"
+#include "../data_structs/hash_table.h"
 
 #define GET_KEY "GET"
 #define SET_KEY "SET"
