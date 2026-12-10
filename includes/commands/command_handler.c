@@ -26,7 +26,7 @@ int is_valid_feild(const char *feild)
     return -1;
 
   char *general_buffer;
-  if ((general_buffer = strchr(feild, ':') + 1) == NULL)
+  if ((general_buffer = strchr(feild, ':')) == NULL)
     return -1;
 
   general_buffer++;
@@ -34,12 +34,16 @@ int is_valid_feild(const char *feild)
   char *len_buf = NULL;
   while (isdigit(general_buffer[ind])) // \todo optimizar esta parte con strtol
   {
-    len_buf = (char *)realloc(len_buf, (ind + 1) * sizeof(char));
+    len_buf = realloc(len_buf, (ind + 1) * sizeof(char));
     if (!len_buf)
       return -2;
     len_buf[ind] = general_buffer[ind];
     ind++;
   }
+  if (len_buf == NULL)
+    return -1;
+
+  len_buf[ind] = '\0';
   int value_len = atoi(len_buf);
   free(len_buf);
 
@@ -61,47 +65,73 @@ int is_valid_feild(const char *feild)
 }
 
 /* Verifica que la request recibida es valida. Devuelve 1 si lo es, 0 sino */
-int is_valid_req(const char *req) // \todo Correr tests sobre esta funcion
+valid_resume *is_valid_req(const char *req) // \todo Correr tests sobre esta funcion
 {
   if (!req)
-    return 0;
+    return NULL;
 
-  type_request type = get_type_req(req);
-  if (type == unknown_type)
-    return 0;
+  char *buffer = normalize_req(req);
+  valid_resume *resume = calloc(1, sizeof(valid_resume));
+  if (!resume || !buffer)
+    return NULL;
 
-  char *normalized = normalize_req(req);
-  if (!normalized)
-    return 0;
-
-  if (!strstr(normalized, CLOSE_MASK) || !strstr(normalized, DIVISION_MASK) || !strchr(normalized, ':'))
-    return 0;
-
-  char *division_buf = strstr(normalized, DIVISION_MASK);
-  if (!division_buf)
-    return 0;
-
-  if (type == get_type || type == del_type)
+  resume->type = get_type_req(buffer);
+  if (resume->type == unknown_type)
   {
-    return is_valid_feild(division_buf);
-  }
-  else if (type == sav_type || type == set_type)
-  {
-    int key_feild = is_valid_feild(division_buf);
-    char *sec_division = strstr(normalized, DIVISION_MASK);
-    if (!sec_division)
-      return 0;
-    if (!is_valid_feild(sec_division) || !key_feild)
-      return 0;
+    resume->is_valid_req = 0;
+    return resume;
   }
 
-  free(normalized);
-  return 1;
+  if (resume->type == get_type)
+    resume->lenght_feilds = calloc(1, sizeof(int));
+  else
+    resume->lenght_feilds = calloc(2, sizeof(int));
+
+  if (!resume->lenght_feilds)
+    return NULL;
+
+  char *buffer_feild = strstr(buffer, DIVISION_MASK);
+  if (resume->type == get_type)
+  {
+    resume->lenght_feilds[0] = is_valid_feild(buffer_feild);
+    if (resume->lenght_feilds[0] <= 0)
+      resume->is_valid_req = 0;
+  }
+  else
+  {
+    resume->lenght_feilds[0] = is_valid_feild(buffer_feild);
+    char *second_buffer = strstr(buffer_feild, DIVISION_MASK);
+    resume->lenght_feilds[1] = is_valid_feild(second_buffer);
+    if (resume->lenght_feilds[0] <= 0 || resume->lenght_feilds[1] <= 0)
+      resume->is_valid_req = 0;
+  }
+
+  free(buffer);
+  return resume;
 }
 
 /* Devuelve los datos de la request (esta funcion asume que la request es valida). */
 kvstore *get_data(const char *req, type_request type) // \todo: reconstruir esta funcion
 {
+  if (!req)
+    return NULL;
+  char *normalized_req = normalize_req(req);
+  if (!normalized_req)
+    return NULL;
+
+  kvstore *result = calloc(1, sizeof(kvstore));
+  if (!result)
+    return NULL;
+
+  char *buffer;
+  if (type == get_type)
+  {
+    if ((buffer = strstr(normalized_req, DIVISION_MASK)) != NULL)
+    {
+    }
+  }
+
+  return result;
 }
 
 /* Obtiene el valor que guarda un campo de la request: /r/n:3:"str" */
