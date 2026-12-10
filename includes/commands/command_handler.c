@@ -28,25 +28,9 @@ int is_valid_feild(const char *feild)
   char *general_buffer;
   if ((general_buffer = strchr(feild, ':')) == NULL)
     return -1;
-
   general_buffer++;
-  int ind = 0;
-  char *len_buf = NULL;
-  while (isdigit(general_buffer[ind])) // \todo optimizar esta parte con strtol
-  {
-    len_buf = realloc(len_buf, (ind + 1) * sizeof(char));
-    if (!len_buf)
-      return -2;
-    len_buf[ind] = general_buffer[ind];
-    ind++;
-  }
-  if (len_buf == NULL)
-    return -1;
 
-  len_buf[ind] = '\0';
-  int value_len = atoi(len_buf);
-  free(len_buf);
-
+  int value_len = (int)strtol(general_buffer, &general_buffer, 10);
   if (value_len <= 0 || value_len > MAX_LEN_FEILD)
     return -1;
 
@@ -55,7 +39,7 @@ int is_valid_feild(const char *feild)
     return -1;
 
   value_buf += 2;
-  ind = 0;
+  int ind = 0;
   while (value_buf[ind] != '"')
     ind++;
 
@@ -75,8 +59,14 @@ valid_resume *is_valid_req(const char *req) // \todo Correr tests sobre esta fun
   if (!resume || !buffer)
     return NULL;
 
-  resume->type = get_type_req(buffer);
-  if (resume->type == unknown_type)
+  resume->is_valid_req = 1;
+  if ((resume->type = get_type_req(buffer)) == unknown_type)
+  {
+    resume->is_valid_req = 0;
+    return resume;
+  }
+
+  if (!strstr(buffer, CLOSE_MASK))
   {
     resume->is_valid_req = 0;
     return resume;
@@ -93,16 +83,13 @@ valid_resume *is_valid_req(const char *req) // \todo Correr tests sobre esta fun
   char *buffer_feild = strstr(buffer, DIVISION_MASK);
   if (resume->type == get_type)
   {
-    resume->lenght_feilds[0] = is_valid_feild(buffer_feild);
-    if (resume->lenght_feilds[0] <= 0)
+    if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0)
       resume->is_valid_req = 0;
   }
   else
   {
-    resume->lenght_feilds[0] = is_valid_feild(buffer_feild);
-    char *second_buffer = strstr(buffer_feild, DIVISION_MASK);
-    resume->lenght_feilds[1] = is_valid_feild(second_buffer);
-    if (resume->lenght_feilds[0] <= 0 || resume->lenght_feilds[1] <= 0)
+    char *second_buffer = strstr((buffer_feild + LEN_MASK), DIVISION_MASK);
+    if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0 || (resume->lenght_feilds[1] = is_valid_feild(second_buffer)) <= 0)
       resume->is_valid_req = 0;
   }
 
