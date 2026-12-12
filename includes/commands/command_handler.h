@@ -53,7 +53,7 @@ typedef struct
 type_request get_type_req(const char *);
 valid_resume *is_valid_req(const char *);
 int is_valid_feild(const char *);
-kvstore *get_data(const char *, type_request); // <- asume que la request se valido antes
+kvstore *get_data(const char *, valid_resume *); // <- asume que la request se valido antes
 char *normalize_req(const char *);
 void *req_handle(const char *, hash_table *, status_req *);
 char *get_feild_value(const char *, int);

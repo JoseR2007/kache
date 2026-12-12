@@ -61,16 +61,10 @@ valid_resume *is_valid_req(const char *req) // \todo Correr tests sobre esta fun
 
   resume->is_valid_req = 1;
   if ((resume->type = get_type_req(buffer)) == unknown_type)
-  {
     resume->is_valid_req = 0;
-    return resume;
-  }
 
   if (!strstr(buffer, CLOSE_MASK))
-  {
     resume->is_valid_req = 0;
-    return resume;
-  }
 
   if (resume->type == get_type)
     resume->lenght_feilds = calloc(1, sizeof(int));
@@ -80,44 +74,51 @@ valid_resume *is_valid_req(const char *req) // \todo Correr tests sobre esta fun
   if (!resume->lenght_feilds)
     return NULL;
 
-  char *buffer_feild = strstr(buffer, DIVISION_MASK);
-  if (resume->type == get_type)
+  if (resume->is_valid_req)
   {
-    if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0)
-      resume->is_valid_req = 0;
-  }
-  else
-  {
-    char *second_buffer = strstr((buffer_feild + LEN_MASK), DIVISION_MASK);
-    if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0 || (resume->lenght_feilds[1] = is_valid_feild(second_buffer)) <= 0)
-      resume->is_valid_req = 0;
+    char *buffer_feild = strstr(buffer, DIVISION_MASK);
+    if (resume->type == get_type)
+    {
+      if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0)
+        resume->is_valid_req = 0;
+    }
+    else
+    {
+      char *second_buffer = strstr((buffer_feild + LEN_MASK), DIVISION_MASK);
+      if ((resume->lenght_feilds[0] = is_valid_feild(buffer_feild)) <= 0 || (resume->lenght_feilds[1] = is_valid_feild(second_buffer)) <= 0)
+        resume->is_valid_req = 0;
+    }
   }
 
   free(buffer);
   return resume;
 }
 
-/* Devuelve los datos de la request (esta funcion asume que la request es valida). */
-kvstore *get_data(const char *req, type_request type) // \todo: reconstruir esta funcion
+kvstore *get_data(const char *req, valid_resume *resume) // \todo: reconstruir esta funcion
 {
-  if (!req)
+  if (!req || !resume->is_valid_req)
     return NULL;
-  char *normalized_req = normalize_req(req);
-  if (!normalized_req)
+
+  char *buffer = normalize_req(req);
+  if (!buffer)
     return NULL;
 
   kvstore *result = calloc(1, sizeof(kvstore));
   if (!result)
     return NULL;
 
-  char *buffer;
-  if (type == get_type)
+  char *feild_id = strstr(buffer, DIVISION_MASK);
+  result->key = get_feild_value(feild_id, resume->lenght_feilds[0]);
+
+  if (resume->type == get_type)
+    result->value = NULL;
+  else
   {
-    if ((buffer = strstr(normalized_req, DIVISION_MASK)) != NULL)
-    {
-    }
+    char *feild_value = strstr(feild_id + LEN_MASK, DIVISION_MASK);
+    result->value = get_feild_value(feild_value, resume->lenght_feilds[1]);
   }
 
+  free(buffer);
   return result;
 }
 
@@ -178,33 +179,33 @@ void *req_handle(const char *req, hash_table *table, status_req *result)
   if (req == NULL || strlen(req) == 0)
     return NULL; // <- Devuelve NULL por su uso en threads
 
-  type_request type = get_type_req(req);
-  if (is_valid_req(req) == 0)
+  valid_resume *resume = is_valid_req(req);
+  if (!resume->is_valid_req)
   {
-    get_message_status(-10, type, result);
     return NULL;
   }
-  kvstore *data = get_data(req, type);
+
+  kvstore *data = get_data(req, resume);
   if (!data)
     return NULL;
   result->key = data->key; // result siempre contiene los valores de data aunque falle
-  result->type = type;
+  result->type = resume->type;
 
   int status_code;
-  if (type == set_type)
+  if (resume->type == set_type)
     status_code = modif_key(table, data->key, data->value);
-  else if (type == get_type)
+  else if (resume->type == get_type)
   {
     kvstore *data_search;
     data_search = search(data->key, table);
     status_code = (!data_search) ? -1 : 1;
   }
-  else if (type == del_type)
+  else if (resume->type == del_type)
     status_code = delete_key(data->key, table);
-  else if (type == sav_type)
+  else if (resume->type == sav_type)
     status_code = hash_insert(data, table);
 
-  get_message_status(status_code, type, result);
+  get_message_status(status_code, resume->type, result);
   return NULL;
 }
 
