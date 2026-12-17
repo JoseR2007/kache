@@ -7,7 +7,7 @@
 
 void show_current_time(void);
 void client_accept(accepted_client *);
-void client_lost();
-void show_status_req(status_req *, char *);
+void client_lost(accepted_client *);
+void show_status_req(accepted_client *, status_req *);
 
 #endif

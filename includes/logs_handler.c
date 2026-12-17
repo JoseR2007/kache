@@ -14,6 +14,22 @@ void client_accept(accepted_client *resume)
   show_current_time();
   printf("\nIP: %s", resume->address.sin_addr);
   printf("\nStatus: %s", (resume->accept_successfuly == 1) ? "Accepted" : "Rejected");
+  return;
+}
 
+void client_lost(accepted_client *resume)
+{
+  printf("Client lost at ");
+  show_current_time();
+  printf("\nIP: %s", resume->address.sin_addr);
+  return;
+}
+
+void show_status_req(accepted_client *resume, status_req *status)
+{
+  printf("Request received at ");
+  show_current_time();
+  printf("\nIP: %s", resume->address.sin_addr);
+  printf("\nType: %s | Status: %d", status->type, status->status_code);
   return;
 }
