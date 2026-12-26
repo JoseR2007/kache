@@ -2,15 +2,15 @@
 #define SOCKET_UTILS_H
 
 #include <stdlib.h>
+#include <unistd.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <string.h>
-#include "./logs_handler.h"
 #include "./data_structs/hash_table.h"
 
 #define BUFFER_LEN 1024
 
-typedef struct accepted_client
+typedef struct
 {
   int socket_fd;
   struct sockaddr_in address;
@@ -18,6 +18,7 @@ typedef struct accepted_client
   int accept_successfuly;
 } accepted_client;
 
+#include "./logs_handler.h"
 typedef struct
 {
   accepted_client *client;

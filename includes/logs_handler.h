@@ -1,6 +1,7 @@
 #ifndef LOGS_HANDLER_H
 #define LOGS_HANDLER_H
 
+#include <stdlib.h>
 #include "./commands/command_handler.h"
 #include "socket_utils.h"
 #include <time.h>

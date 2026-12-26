@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <pthread.h>
+#include <unistd.h>
 #include "./includes/commands/command_handler.h"
 #include "./includes/data_structs/hash_table.h"
 #include "./includes/socket_utils.h"
@@ -14,7 +15,7 @@ int main()
   int socket_fd = create_ip4_socket();
   struct sockaddr_in *addr = create_ip4_addr(NULL, PORT);
 
-  if ((bind(socket_fd, addr, sizeof(*addr))) == 0)
+  if ((bind(socket_fd, (struct sockaddr *)addr, sizeof(addr))) == 0)
     printf("Socked was bound\n");
 
   int listen_result;

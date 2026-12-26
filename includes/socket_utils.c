@@ -75,9 +75,11 @@ void *client_thread(void *arg)
     while ((end = strstr(start, CLOSE_MASK)) != NULL)
     {
       *end = '\0';
-      status_req *resume = is_valid_req(start);
-      req_handle(start, data->table, resume);
-      free(resume);
+      status_req *status = calloc(1, sizeof(status_req));
+      req_handle(start, data->table, status);
+
+      show_status_req(data->client, status);
+      free(status);
       start = end + LEN_MASK;
     }
 
