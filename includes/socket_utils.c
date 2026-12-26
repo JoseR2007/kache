@@ -39,8 +39,53 @@ accepted_client *recive_client(int server_socket_fd)
   return result;
 }
 
-void client_thread(accepted_client *client)
+void *client_thread(void *arg)
 {
-  if (client->accept_successfuly != 0)
-    return;
+  client_arguments *data = (client_arguments *)arg;
+  if (data->client->accept_successfuly != 0)
+  {
+    free(data);
+    return NULL;
+  }
+
+  char buffer[BUFFER_LEN + 1];
+  size_t used = 0;
+  while (1)
+  {
+    if (used == BUFFER_LEN)
+      break;
+
+    ssize_t n = recv(data->client->socket_fd, buffer + used, BUFFER_LEN - used, 0);
+    if (n == 0)
+    {
+      client_lost(data->client);
+      break;
+    }
+    if (n < 0)
+    {
+      perror("recv");
+      client_lost(data->client);
+      break;
+    }
+    used += n;
+    buffer[used] = '\0';
+
+    char *start = buffer;
+    char *end;
+    while ((end = strstr(start, CLOSE_MASK)) != NULL)
+    {
+      *end = '\0';
+      status_req *resume = is_valid_req(start);
+      req_handle(start, data->table, resume);
+      free(resume);
+      start = end + LEN_MASK;
+    }
+
+    used -= (start - buffer);
+    memmove(buffer, start, used);
+  }
+
+  close(data->client->socket_fd);
+  free(data);
+  return NULL;
 }
