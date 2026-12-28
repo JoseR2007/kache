@@ -10,26 +10,35 @@ void show_current_time(void)
 
 void client_accept(accepted_client *resume)
 {
-  printf("Client received at ");
+  char ip_str[INET_ADDRSTRLEN];
+  inet_ntop(AF_INET, &resume->address.sin_addr, ip_str, sizeof(ip_str));
+
+  printf("\nClient received at ");
   show_current_time();
-  printf("\nIP: %s", resume->address.sin_addr);
-  printf("\nStatus: %s", (resume->accept_successfuly == 1) ? "Accepted" : "Rejected");
+  printf("IP: %s", ip_str);
+  printf("\nStatus: %s\n", (resume->accept_successfuly == 1) ? "Accepted" : "Rejected");
   return;
 }
 
 void client_lost(accepted_client *resume)
 {
+  char ip_str[INET_ADDRSTRLEN];
+  inet_ntop(AF_INET, &resume->address.sin_addr, ip_str, sizeof(ip_str));
+
   printf("Client lost at ");
   show_current_time();
-  printf("\nIP: %s", resume->address.sin_addr);
+  printf("\nIP: %s", ip_str);
   return;
 }
 
 void show_status_req(accepted_client *resume, status_req *status)
 {
-  printf("Request received at ");
+  char ip_str[INET_ADDRSTRLEN];
+  inet_ntop(AF_INET, &resume->address.sin_addr, ip_str, sizeof(ip_str));
+
+  printf("\nRequest received at ");
   show_current_time();
-  printf("\nIP: %s", resume->address.sin_addr);
-  printf("\nType: %s | Status: %d", status->type, status->status_code);
+  printf("IP: %s", ip_str);
+  printf("\nType: | Status: %d\n", status->status_code);
   return;
 }

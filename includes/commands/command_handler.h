@@ -13,6 +13,8 @@
 #define DEL_KEY "DEL"
 #define SAV_KEY "SAV"
 
+#define UNK_KEY "UNK"
+
 // Partes clave de las solicitudes
 #define DIVISION_MASK "/r/n"
 #define CLOSE_MASK "/r/c"
@@ -22,7 +24,7 @@
 #define MAX_LEN_FEILD 65536
 
 // Logitudes de respuestas
-#define LEN_RESPONSE_400 12 // Bad request
+#define LEN_RESPONSE_400 13 // Bad request
 #define LEN_RESPONSE_404 15 // Not found
 #define LEN_RESPONSE_500 13 // Server errror
 
@@ -41,6 +43,7 @@ typedef struct
   char *key;
   int status_code;
   char *response;
+  int len_response;
 } status_req;
 
 typedef struct

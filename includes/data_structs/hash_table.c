@@ -28,13 +28,13 @@ int lock_index(int bucket)
 
 hash_table *creat_hash_table(void)
 {
-  hash_table *table = (hash_table *)malloc(sizeof(hash_table));
-  pthread_mutex_t *locks = (pthread_mutex_t *)malloc(N_LOCKS * sizeof(pthread_mutex_t));
+  hash_table *table = malloc(sizeof(hash_table));
+  pthread_mutex_t *locks = malloc(N_LOCKS * sizeof(pthread_mutex_t));
   if (!table || !locks)
     return NULL;
 
   for (int ind = 0; ind < N_LOCKS; ind++)
-    pthread_mutex_init(&table->locks[ind], NULL);
+    pthread_mutex_init(&locks[ind], NULL);
 
   table->capacity = INIT_CAPACITY;
   table->numOfElements = 0;

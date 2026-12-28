@@ -2,7 +2,7 @@
 
 struct sockaddr_in *create_ip4_addr(char *ip, int port)
 {
-  struct sockaddr_in *address = (struct sockaddr_in *)malloc(sizeof(struct sockaddr_in));
+  struct sockaddr_in *address = malloc(sizeof(struct sockaddr_in));
   if (!address) // malloc fail
     return NULL;
   address->sin_family = AF_INET;
@@ -30,7 +30,7 @@ accepted_client *recive_client(int server_socket_fd)
   if (!result)
     return NULL;
 
-  result->accept_successfuly = (client_fd > 0) ? 1 : 0;
+  result->accept_successfuly = (client_fd >= 0) ? 1 : 0;
   result->address = address;
   result->socket_fd = client_fd;
   if (result->accept_successfuly == 0)
@@ -39,10 +39,28 @@ accepted_client *recive_client(int server_socket_fd)
   return result;
 }
 
+int response_client(accepted_client *client, status_req *status)
+{
+  size_t total = 0;
+  while (total < status->len_response)
+  {
+    size_t n = send(client->socket_fd, status->response + total, (status->len_response - total), MSG_NOSIGNAL);
+    if (n < 0)
+    {
+      if (errno == EINTR)
+        continue;
+      return -1;
+    }
+
+    total += n;
+  }
+  return 1;
+}
+
 void *client_thread(void *arg)
 {
   client_arguments *data = (client_arguments *)arg;
-  if (data->client->accept_successfuly != 0)
+  if (!data->client->accept_successfuly)
   {
     free(data);
     return NULL;
@@ -79,8 +97,9 @@ void *client_thread(void *arg)
       req_handle(start, data->table, status);
 
       show_status_req(data->client, status);
-      free(status);
       start = end + LEN_MASK;
+      response_client(data->client, status);
+      free(status);
     }
 
     used -= (start - buffer);

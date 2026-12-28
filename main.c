@@ -15,7 +15,7 @@ int main()
   int socket_fd = create_ip4_socket();
   struct sockaddr_in *addr = create_ip4_addr(NULL, PORT);
 
-  if ((bind(socket_fd, (struct sockaddr *)addr, sizeof(addr))) == 0)
+  if ((bind(socket_fd, (struct sockaddr *)addr, sizeof(*addr))) == 0)
     printf("Socked was bound\n");
 
   int listen_result;
@@ -29,9 +29,11 @@ int main()
       {
         client_accept(resume);
         pthread_t thread;
-        client_arguments arg = {resume, table};
+        client_arguments *arg = malloc(1 * sizeof(client_arguments));
+        arg->client = resume;
+        arg->table = table;
 
-        pthread_create(&thread, NULL, client_thread, &arg);
+        pthread_create(&thread, NULL, client_thread, arg);
         pthread_join(thread, NULL);
       }
       else

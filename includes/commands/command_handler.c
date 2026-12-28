@@ -182,6 +182,8 @@ void *req_handle(const char *req, hash_table *table, status_req *result)
   valid_resume *resume = is_valid_req(req);
   if (!resume->is_valid_req)
   {
+    result->type = resume->type;
+    get_message_status(-10, resume->type, result);
     return NULL;
   }
 
@@ -232,7 +234,9 @@ void get_message_status(int status, type_request type, status_req *req)
     if (!message)
       return;
     sprintf(message, "Server error");
-    req->status_code = 500;
+    error_code = 500;
+    req->len_response = LEN_RESPONSE_500;
+    req->status_code = error_code;
     req->response = message;
     return;
   }
@@ -243,7 +247,9 @@ void get_message_status(int status, type_request type, status_req *req)
     if (!message)
       return;
     sprintf(message, "Bad request");
-    req->status_code = 400;
+    error_code = 400;
+    req->len_response = LEN_RESPONSE_400;
+    req->status_code = error_code;
     req->response = message;
     return;
   }
@@ -257,6 +263,7 @@ void get_message_status(int status, type_request type, status_req *req)
         return;
       error_code = 404;
       sprintf(message, "Not found");
+      req->len_response = LEN_RESPONSE_404;
     }
   }
 
